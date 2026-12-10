@@ -53,7 +53,11 @@ dev = [
     "types-requests",
 ]
 e2e = [
-    "pytest-playwright>=0.5",
+    # [base-url]: pytest-playwright 0.10 made pytest-base-url optional and
+    # otherwise falls back to its own base_url fixture, declared as a
+    # session-scoped instance method — deprecated by pytest 9.2, hence an
+    # error under filterwarnings. The real plugin sidesteps that fallback.
+    "pytest-playwright[base-url]>=0.5",
 ]
 
 [project.scripts]
