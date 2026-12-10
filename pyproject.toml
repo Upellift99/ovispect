@@ -53,7 +53,11 @@ dev = [
     "types-requests",
 ]
 e2e = [
-    "pytest-playwright>=0.5",
+    # [base-url]: pytest-playwright 0.10 made pytest-base-url optional and
+    # otherwise falls back to its own base_url fixture, declared as a
+    # session-scoped instance method — deprecated by pytest 9.2, hence an
+    # error under filterwarnings. The real plugin sidesteps that fallback.
+    "pytest-playwright[base-url]>=0.5",
 ]
 
 [project.scripts]
@@ -137,17 +141,11 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 filterwarnings = [
     "error",
-    # TEMPORARY — anyio 4.15 (2026-09-02) deprecated the
-    # `anyio.abc.BlockingPortal` alias, which starlette's TestClient still
-    # imports at module load in the latest release (1.6.0, 2026-08-08).
-    # Starlette already fixed it on master (encode/starlette#3498,
-    # 2026-09-05); nothing published carries the fix yet. With "error"
-    # alone the warning aborts conftest import (exit code 4, zero tests
-    # run). Scoped to that one message. REMOVE at the first starlette
-    # release after 1.6.0.
-    "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning",
 ]
 asyncio_mode = "auto"
+# pytest-asyncio 1.5 warns (an error under filterwarnings) when this is unset.
+# No async fixture here, so "function" — the announced future default — is a no-op.
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "e2e: end-to-end Playwright tests (requires `pip install -e .[e2e]` and `playwright install chromium`)",
 ]
